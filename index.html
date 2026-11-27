@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AadiAdarsh Studio — Apps, APKs &amp; Software Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #060913;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+
+    /* Animated gradient background orbs */
+    .orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(90px);
+      opacity: 0.25;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 340px;
+      height: 340px;
+      background: #4f46e5;
+      top: -80px;
+      left: -80px;
+    }
+    .orb-2 {
+      width: 320px;
+      height: 320px;
+      background: #06b6d4;
+      bottom: -80px;
+      right: -80px;
+      animation-delay: -5s;
+    }
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, 24px) scale(1.1); }
+    }
+
+    /* Hero entrance animation */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero-anim {
+      animation: fadeSlideUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .hero-anim-delay-1 {
+      opacity: 0;
+      animation: fadeSlideUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.12s forwards;
+    }
+    .hero-anim-delay-2 {
+      opacity: 0;
+      animation: fadeSlideUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.24s forwards;
+    }
+
+    /* Scroll reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .glass-card {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .glass-card:hover {
+      border-color: rgba(99, 102, 241, 0.45);
+      box-shadow: 0 12px 32px -12px rgba(79, 70, 229, 0.35);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b1120; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  </style>
+</head>
+<body class="min-h-screen relative selection:bg-indigo-500/30 selection:text-indigo-200">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-xl">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 text-left group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/25 group-hover:scale-105 transition-transform">
+          <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <span class="font-bold text-base sm:text-lg tracking-tight text-white block leading-none">AadiAdarsh <span class="text-cyan-400">Studio</span></span>
+          <span class="text-[11px] text-slate-400 tracking-wide">Official App &amp; Software Hub</span>
+        </div>
+      </button>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+        <a href="#apps-section" class="hover:text-white transition-colors">All Apps</a>
+        <a href="#platforms-section" class="hover:text-white transition-colors">Android &amp; PC</a>
+        <a href="#support-section" class="hover:text-white transition-colors">Support</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="openAdminBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/90 hover:bg-indigo-600 text-slate-200 hover:text-white border border-slate-700/80 transition-all">
+          <i data-lucide="shield-check" class="w-4 h-4 text-cyan-400"></i>
+          <span>Owner Admin</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-20 space-y-14">
+
+    <!-- Hero Section -->
+    <section class="glass-card rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-br from-indigo-600/15 via-transparent to-cyan-500/10 pointer-events-none"></div>
+      <div class="relative z-10 max-w-3xl space-y-5">
+        <div class="hero-anim inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 text-xs font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Verified Direct APKs &amp; Desktop Tools</span>
+        </div>
+
+        <h1 class="hero-anim-delay-1 text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+          Smart Apps &amp; Tools Built by <span class="bg-gradient-to-r from-indigo-400 via-cyan-300 to-emerald-300 bg-clip-text text-transparent">AadiAdarsh Studio</span>
+        </h1>
+
+        <p class="hero-anim-delay-2 text-slate-300 text-sm sm:text-base leading-relaxed">
+          Explore our growing collection of Android APKs, Computer utilities, and Laptop productivity software. Instant lifetime access via UPI, direct file downloads, and personal setup guidance on WhatsApp.
+        </p>
+
+        <div class="hero-anim-delay-2 flex flex-wrap items-center gap-3 pt-1">
+          <a href="#apps-section" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white text-sm font-semibold shadow-lg shadow-indigo-500/25 transition-all">
+            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            <span>Browse All Apps</span>
+          </a>
+
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="hero-anim-delay-2 grid grid-cols-3 gap-3 pt-4 border-t border-slate-800/80 max-w-lg">
+          <div>
+            <div id="statTotalApps" class="text-xl sm:text-2xl font-bold text-white">0</div>
+            <div class="text-xs text-slate-400">Apps Published</div>
+          </div>
+          <div>
+            <div class="text-xl sm:text-2xl font-bold text-cyan-400">Lifetime</div>
+            <div class="text-xs text-slate-400">One-Time Access</div>
+          </div>
+          <div>
+            <div class="text-xl sm:text-2xl font-bold text-emerald-400">100%</div>
+            <div class="text-xs text-slate-400">Direct Support</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Platform Highlight Sections (Android, Computer, Laptop) -->
+    <section id="platforms-section" class="reveal grid grid-cols-1 md:grid-cols-3 gap-4">
+      <button type="button" data-platform-jump="Android" class="platform-card glass-card rounded-2xl p-5 text-left transition-all group">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+          <i data-lucide="smartphone" class="w-5 h-5 text-emerald-400"></i>
+        </div>
+        <h2 class="text-base font-bold text-white">Android Apps (APK)</h2>
+        <p class="text-xs text-slate-400 mt-1">Direct APK installers ready for Android phones with step-by-step setup notes.</p>
+      </button>
+
+      <button type="button" data-platform-jump="Computer" class="platform-card glass-card rounded-2xl p-5 text-left transition-all group">
+        <div class="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+          <i data-lucide="monitor" class="w-5 h-5 text-indigo-400"></i>
+        </div>
+        <h2 class="text-base font-bold text-white">Computer Software</h2>
+        <p class="text-xs text-slate-400 mt-1">Desktop tools, automation suites, and creator utilities built for PC workflows.</p>
+      </button>
+
+      <button type="button" data-platform-jump="Laptop" class="platform-card glass-card rounded-2xl p-5 text-left transition-all group">
+        <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+          <i data-lucide="laptop" class="w-5 h-5 text-cyan-400"></i>
+        </div>
+        <h2 class="text-base font-bold text-white">Laptop Tools</h2>
+        <p class="text-xs text-slate-400 mt-1">Lightweight, battery-friendly apps and enhancers tailored for laptops on the go.</p>
+      </button>
+    </section>
+
+    <!-- Store Catalog Section -->
+    <section id="apps-section" class="reveal space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-bold text-white">Explore Studio Apps</h2>
+          <p class="text-sm text-slate-400">Filter by device or pricing, inspect instructions, and get instant access.</p>
+        </div>
+
+        <!-- Search & Price Filter -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="relative flex-1 sm:w-56">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="searchInput" type="text" placeholder="Search apps..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <select id="priceFilter" class="px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+            <option value="All">All Prices</option>
+            <option value="Free">Free Only</option>
+            <option value="Paid">Paid Only</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Category Pills -->
+      <div id="categoryTabs" class="flex flex-wrap gap-2">
+        <button type="button" data-cat="All" class="cat-tab px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-indigo-600 text-white transition-all">All Platforms</button>
+        <button type="button" data-cat="Android" class="cat-tab px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-700 transition-all">Android (APK)</button>
+        <button type="button" data-cat="Computer" class="cat-tab px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-700 transition-all">Computer</button>
+        <button type="button" data-cat="Laptop" class="cat-tab px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-700 transition-all">Laptop</button>
+      </div>
+
+      <!-- Apps Grid -->
+      <div id="appsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- Support & Guidance Banner -->
+    <section id="support-section" class="reveal glass-card rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="space-y-2 max-w-xl">
+        <div class="inline-flex items-center gap-2 text-xs font-semibold text-amber-300 bg-amber-500/10 border border-amber-500/30 px-3 py-1 rounded-full">
+          <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+          <span>Only Message Allowed • No Call Allowed</span>
+        </div>
+        <h3 class="text-xl font-bold text-white">Need Help or Full Setup Guidance?</h3>
+        <p class="text-sm text-slate-300">
+          After completing your UPI payment, you will receive our direct WhatsApp contact for full installation guidance and support. Please send a message only — voice/video calls are not accepted.
+        </p>
+      </div>
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
+        <div class="px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700/80 text-center">
+          <div class="text-[11px] text-slate-400 uppercase tracking-wider">WhatsApp Support</div>
+          <div id="footerWhatsappDisplay" class="text-sm font-bold text-emerald-400 mt-0.5">+91 96027 79843</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="relative z-10 border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
+    <p>&copy; 2026 AadiAdarsh Studio. All rights reserved. Built for Android, Computer &amp; Laptop users.</p>
+  </footer>
+
+  <!-- App Detail & Payment Modal -->
+  <div id="appModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-card rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 relative space-y-5">
+      <button id="closeAppModalBtn" type="button" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <div id="appModalBody" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Owner Admin Modal -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="glass-card rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 relative space-y-6">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center">
+            <i data-lucide="lock" class="w-4 h-4 text-indigo-300"></i>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-white">Owner Admin Panel</h2>
+            <p class="text-xs text-slate-400">Upload APKs, manage UPI ID &amp; publish apps</p>
+          </div>
+        </div>
+        <button id="closeAdminModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Admin PIN Gate -->
+      <div id="adminPinGate" class="space-y-4 py-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold">
+          <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+          <span>Owner-Only Access &bull; Private</span>
+        </div>
+        <p class="text-sm text-slate-300">Only the studio owner can unlock this panel to upload APKs or change UPI settings.</p>
+        <div class="flex gap-2">
+          <input id="adminPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="Enter secret Owner PIN" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500" />
+          <button id="unlockAdminBtn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition-all">Unlock</button>
+        </div>
+        <p id="pinLockoutMsg" class="hidden text-xs text-rose-400 font-medium"></p>
+      </div>
+
+      <!-- Admin Dashboard Content -->
+      <div id="adminDashboard" class="hidden space-y-6">
+        <!-- Admin Sub-tabs -->
+        <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+          <button type="button" data-admin-tab="publish" class="admin-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Publish App / APK</button>
+          <button type="button" data-admin-tab="payments" class="admin-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300">UPI &amp; WhatsApp Settings</button>
+          <button type="button" data-admin-tab="manage" class="admin-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300">Manage Apps</button>
+          <button id="lockAdminBtn" type="button" class="ml-auto px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30">Lock Panel</button>
+        </div>
+
+        <!-- Tab 1: Publish New App / APK -->
+        <form id="publishAppForm" class="admin-tab-panel space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">App Name *</label>
+              <input id="formAppName" type="text" required placeholder="e.g., AadiType Pro" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Platform / Section *</label>
+              <select id="formAppCategory" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500">
+                <option value="Android">Android (APK)</option>
+                <option value="Computer">Computer Software</option>
+                <option value="Laptop">Laptop Tool</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Pricing Type</label>
+              <select id="formAppPricing" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500">
+                <option value="Paid">Paid (Lifetime)</option>
+                <option value="Free">Free</option>
+              </select>
+            </div>
+            <div id="priceFieldWrap">
+              <label class="block text-xs font-medium text-slate-300 mb-1">Price (₹ INR)</label>
+              <input id="formAppPrice" type="number" min="1" value="199" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Version</label>
+              <input id="formAppVersion" type="text" value="v1.0" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+
+          <!-- Direct APK / Software File Upload -->
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Upload APK / File (File Manager, WhatsApp, Drive, PC)</label>
+            <label class="flex flex-col items-center justify-center w-full p-4 rounded-2xl border-2 border-dashed border-slate-700 hover:border-cyan-400 bg-slate-900/60 cursor-pointer transition-colors text-center">
+              <i data-lucide="file-up" class="w-6 h-6 text-cyan-400 mb-1.5"></i>
+              <span id="uploadFileLabel" class="text-xs sm:text-sm text-slate-200 font-medium">Tap to pick .apk, .exe, or .zip from File Manager / WhatsApp</span>
+              <span class="text-[11px] text-slate-400 mt-0.5">Actual file upload — no external link required</span>
+              <input id="formAppFile" type="file" accept=".apk,.exe,.msi,.zip,.dmg,.rar,*/*" class="hidden" />
+            </label>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Short Description *</label>
+            <textarea id="formAppDesc" rows="2" required placeholder="What does this app do?" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Setup Instructions</label>
+            <textarea id="formAppInstructions" rows="2" placeholder="e.g., Download APK, allow Install from Unknown Sources, and launch." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500"></textarea>
+          </div>
+
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white text-sm font-semibold shadow-lg transition-all">
+            Publish to AadiAdarsh Studio
+          </button>
+        </form>
+
+        <!-- Tab 2: UPI & WhatsApp Settings -->
+        <form id="paymentSettingsForm" class="admin-tab-panel hidden space-y-4">
+          <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Your UPI ID (Paytm / PhonePe / GPay)</label>
+              <input id="settingUpiId" type="text" required placeholder="e.g., 9602779843@paytm or name@ybl" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-500" />
+              <p class="text-[11px] text-slate-400 mt-1">Buyers will be redirected directly to their UPI app (Paytm/PhonePe) with this ID.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">WhatsApp Number (Shown After Payment)</label>
+              <input id="settingWhatsapp" type="text" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500" />
+              <p class="text-[11px] text-amber-300/90 mt-1">Displayed with &ldquo;Only Message Allowed, No Call Allowed&rdquo; badge.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Change Owner PIN</label>
+              <input id="settingAdminPin" type="password" inputmode="numeric" maxlength="8" placeholder="Leave blank to keep current PIN" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition-all">
+            Save Payment &amp; Contact Settings
+          </button>
+        </form>
+
+        <!-- Tab 3: Manage Existing Apps -->
+        <div id="manageAppsPanel" class="admin-tab-panel hidden space-y-3">
+          <div id="adminAppsList" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY_APPS = 'aadiadarsh_apps_v2';
+      const STORAGE_KEY_CFG = 'aadiadarsh_cfg_v1';
+
+      const defaultConfig = {
+        upiId: '9602779843@paytm',
+        whatsapp: '+919602779843',
+        pin: '9843'
+      };
+
+      const defaultApps = [
+        {
+          id: 'app-arnav-1',
+          name: 'ARNAV',
+          category: 'Laptop',
+          pricing: 'Paid',
+          price: 299,
+          version: 'v1.0',
+          size: '0.4 MB',
+          fileName: 'Arnav_Windows_v1.0.zip',
+          desc: 'ARNAV is a smart AI voice assistant for Windows laptops that lets you control your entire system hands-free using natural voice commands—open apps, manage files, automate tasks, and boost productivity effortlessly.',
+          instructions: '1. Complete the one-time ₹299 UPI payment.\n2. Message us on WhatsApp (message only, no calls) for full activation & setup guidance.\n3. Extract Arnav_Windows_v1.0.zip, launch ARNAV, and allow microphone access to start using voice commands.',
+          hasBlob: false
+        },
+        {
+          id: 'app-1',
+          name: 'FocusStudy Pro APK',
+          category: 'Android',
+          pricing: 'Free',
+          price: 0,
+          version: 'v2.4',
+          size: '14.2 MB',
+          fileName: 'FocusStudyPro_v2.4.apk',
+          desc: 'Distraction-free study timer, offline notes, and exam focus mode built for students.',
+          instructions: '1. Download the APK file.\n2. Allow "Install from Unknown Sources" in Android settings.\n3. Open and start your focus session.',
+          hasBlob: false
+        },
+        {
+          id: 'app-2',
+          name: 'AadiType Creator Kit',
+          category: 'Android',
+          pricing: 'Paid',
+          price: 149,
+          version: 'v1.8',
+          size: '22.5 MB',
+          fileName: 'AadiTypeCreator_v1.8.apk',
+          desc: 'Custom typography overlays, Hindi & English stylish fonts, and instant reels export.',
+          instructions: '1. Complete one-time UPI payment.\n2. Message us on WhatsApp for activation & full guide.\n3. Install APK and import your font packs.',
+          hasBlob: false
+        },
+        {
+          id: 'app-3',
+          name: 'StudioSync PC Booster',
+          category: 'Computer',
+          pricing: 'Paid',
+          price: 299,
+          version: 'v3.1',
+          size: '38.0 MB',
+          fileName: 'StudioSync_PC_v3.1.exe',
+          desc: 'One-click RAM optimizer, background app cleaner, and creator render turbo mode for Windows PCs.',
+          instructions: '1. Pay via Paytm/PhonePe UPI.\n2. Message on WhatsApp to get setup walkthrough.\n3. Run installer as Administrator.',
+          hasBlob: false
+        },
+        {
+          id: 'app-4',
+          name: 'LapCare Battery & Speed',
+          category: 'Laptop',
+          pricing: 'Free',
+          price: 0,
+          version: 'v1.5',
+          size: '11.8 MB',
+          fileName: 'LapCare_v1.5.zip',
+          desc: 'Smart thermal monitor and battery health saver designed for Windows laptops.',
+          instructions: '1. Download and extract the ZIP file.\n2. Launch LapCare.exe.\n3. Enable Eco Boost profile.',
+          hasBlob: false
+        },
+        {
+          id: 'app-5',
+          name: 'Sonic AI Quick Assistant',
+          category: 'Android',
+          pricing: 'Paid',
+          price: 199,
+          version: 'v2.0',
+          size: '19.4 MB',
+          fileName: 'SonicAI_v2.0.apk',
+          desc: 'Fast voice-to-task mobile companion with custom shortcuts and daily planner tools.',
+          instructions: '1. Complete lifetime UPI payment.\n2. Message on WhatsApp for personal onboarding.\n3. Install APK and grant mic permission.',
+          hasBlob: false
+        },
+        {
+          id: 'app-6',
+          name: 'ReelFlow Desktop Exporter',
+          category: 'Laptop',
+          pricing: 'Paid',
+          price: 249,
+          version: 'v1.2',
+          size: '45.1 MB',
+          fileName: 'ReelFlow_Laptop_v1.2.exe',
+          desc: 'Batch-export vertical typography clips and auto-captions smoothly on any laptop.',
+          instructions: '1. Pay once via UPI.\n2. Contact on WhatsApp (message only) for license key & guide.',
+          hasBlob: false
+        }
+      ];
+
+      // In-memory Blob URLs for files uploaded in the current browser session
+      const sessionBlobUrls = {};
+      let pendingUploadedFile = null;
+
+      function safeLoad(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeSave(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          // Ignore storage quota / sandbox restrictions
+        }
+      }
+
+      let config = Object.assign({}, defaultConfig, safeLoad(STORAGE_KEY_CFG, {}));
+      let apps = safeLoad(STORAGE_KEY_APPS, defaultApps);
+      if (!Array.isArray(apps) || apps.length === 0) apps = defaultApps;
+
+      let activeCategory = 'All';
+      let searchQuery = '';
+      let priceFilter = 'All';
+      let adminUnlocked = false;
+
+      // DOM elements
+      const appsGrid = document.getElementById('appsGrid');
+      const statTotalApps = document.getElementById('statTotalApps');
+      const searchInput = document.getElementById('searchInput');
+      const priceFilterEl = document.getElementById('priceFilter');
+      const categoryTabs = document.getElementById('categoryTabs');
+      const appModal = document.getElementById('appModal');
+      const appModalBody = document.getElementById('appModalBody');
+      const adminModal = document.getElementById('adminModal');
+      const adminPinGate = document.getElementById('adminPinGate');
+      const adminDashboard = document.getElementById('adminDashboard');
+      const adminPinInput = document.getElementById('adminPinInput');
+      const footerWhatsappDisplay = document.getElementById('footerWhatsappDisplay');
+
+      function showToast(message, type) {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        const border = type === 'error' ? 'border-rose-500/60 bg-rose-950/90 text-rose-100' : 'border-emerald-500/60 bg-slate-900/95 text-slate-100';
+        el.className = `pointer-events-auto px-4 py-3 rounded-2xl border ${border} shadow-xl text-xs sm:text-sm font-medium backdrop-blur-md transition-all duration-300`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 300);
+        }, 3200);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatWhatsappClean(num) {
+        return String(num || '').replace(/[^\d+]/g, '');
+      }
+
+      function renderFooterContact() {
+        footerWhatsappDisplay.textContent = config.whatsapp;
+      }
+
+      function getCategoryBadge(cat) {
+        if (cat === 'Android') return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Android APK</span>';
+        if (cat === 'Computer') return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Computer</span>';
+        return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Laptop</span>';
+      }
+
+      function renderApps() {
+        statTotalApps.textContent = String(apps.length);
+
+        const filtered = apps.filter((app) => {
+          const matchCat = activeCategory === 'All' || app.category === activeCategory;
+          const matchPrice = priceFilter === 'All' || app.pricing === priceFilter;
+          const q = searchQuery.trim().toLowerCase();
+          const matchSearch = !q || app.name.toLowerCase().includes(q) || app.desc.toLowerCase().includes(q);
+          return matchCat && matchPrice && matchSearch;
+        });
+
+        if (filtered.length === 0) {
+          appsGrid.innerHTML = `
+            <div class="col-span-full glass-card rounded-2xl p-10 text-center space-y-2">
+              <p class="text-slate-300 font-semibold">No apps match this filter</p>
+              <p class="text-xs text-slate-400">Try switching the platform tab or clearing your search.</p>
+            </div>`;
+          return;
+        }
+
+        appsGrid.innerHTML = filtered.map((app) => {
+          const priceTag = app.pricing === 'Free'
+            ? '<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300">FREE</span>'
+            : `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300">&#8377;${Number(app.price)}</span>`;
+
+          const actionLabel = app.pricing === 'Free' ? 'Download' : 'Buy Now';
+          const actionClass = app.pricing === 'Free'
+            ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+            : 'bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white';
+
+          return `
+            <article class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all duration-300 hover:-translate-y-1">
+              <div class="space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  ${getCategoryBadge(app.category)}
+                  ${priceTag}
+                </div>
+                <div>
+                  <h3 class="text-lg font-bold text-white leading-snug">${escapeHtml(app.name)}</h3>
+                  <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(app.version)} &bull; ${escapeHtml(app.size)} &bull; ${escapeHtml(app.fileName)}</p>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed line-clamp-3">${escapeHtml(app.desc)}</p>
+              </div>
+              <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                <button type="button" data-open-app="${escapeHtml(app.id)}" class="text-xs font-semibold text-slate-300 hover:text-white transition-colors">
+                  View Instructions &rarr;
+                </button>
+                <button type="button" data-open-app="${escapeHtml(app.id)}" class="px-4 py-2 rounded-xl text-xs font-semibold ${actionClass} shadow-md transition-all">
+                  ${actionLabel}
+                </button>
+              </div>
+            </article>`;
+        }).join('');
+      }
+
+      function triggerDownload(app) {
+        if (sessionBlobUrls[app.id]) {
+          const a = document.createElement('a');
+          a.href = sessionBlobUrls[app.id];
+          a.download = app.fileName || 'app.apk';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          showToast(`Downloading ${app.fileName}...`, 'success');
+        } else {
+          // Generate a starter info/installer placeholder if no binary was uploaded yet in this session
+          const content = `AadiAdarsh Studio Official Package\nApp: ${app.name}\nVersion: ${app.version}\nPlatform: ${app.category}\n\nInstructions:\n${app.instructions}\n\nSupport (Message Only, No Calls): ${config.whatsapp}\n`;
+          const blob = new Blob([content], { type: 'text/plain' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${app.fileName || app.name}.txt`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('Starter package downloaded. Upload your real .apk in Owner Admin!', 'success');
+        }
+      }
+
+      function openAppModal(appId) {
+        const app = apps.find((a) => a.id === appId);
+        if (!app) return;
+
+        const isPaid = app.pricing === 'Paid';
+        const upiLink = `upi://pay?pa=${encodeURIComponent(config.upiId)}&pn=${encodeURIComponent('AadiAdarsh Studio')}&am=${encodeURIComponent(app.price)}&cu=INR&tn=${encodeURIComponent(app.name)}`;
+        const waDigits = formatWhatsappClean(config.whatsapp).replace(/^\+/, '');
+        const waLink = `https://wa.me/${waDigits}?text=${encodeURIComponent(`Hi AadiAdarsh Studio, I just completed payment of ₹${app.price} for ${app.name}. Please share the setup guide.`)}`;
+
+        appModalBody.innerHTML = `
+          <div class="space-y-2 pr-8">
+            <div class="flex items-center gap-2">
+              ${getCategoryBadge(app.category)}
+              <span class="text-xs text-slate-400">${escapeHtml(app.version)} &bull; ${escapeHtml(app.size)}</span>
+            </div>
+            <h3 class="text-2xl font-bold text-white">${escapeHtml(app.name)}</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">${escapeHtml(app.desc)}</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-1.5">
+            <div class="text-xs font-semibold text-cyan-300 uppercase tracking-wider">Instructions</div>
+            <p class="text-xs sm:text-sm text-slate-300 whitespace-pre-line leading-relaxed">${escapeHtml(app.instructions)}</p>
+          </div>
+
+          ${isPaid ? `
+            <div id="paymentStepBox" class="space-y-3 p-4 rounded-2xl bg-indigo-950/40 border border-indigo-500/30">
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-slate-300 font-medium">Lifetime One-Time Access</span>
+                <span class="text-xl font-extrabold text-amber-300">&#8377;${Number(app.price)}</span>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80">
+                <div class="truncate">
+                  <div class="text-[10px] text-slate-400">UPI ID (Paytm / PhonePe / GPay)</div>
+                  <div class="text-xs sm:text-sm font-mono font-semibold text-white truncate">${escapeHtml(config.upiId)}</div>
+                </div>
+                <button id="copyUpiBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-300 shrink-0">Copy</button>
+              </div>
+
+              <a href="${upiLink}" class="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white text-sm font-bold shadow-lg transition-all">
+                <span>Pay &#8377;${Number(app.price)} via Paytm / PhonePe / UPI</span>
+              </a>
+
+              <button id="confirmPaidBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-semibold transition-all">
+                I&rsquo;ve Completed Payment &rarr; Unlock Support &amp; Download
+              </button>
+            </div>
+
+            <div id="postPaymentBox" class="hidden space-y-3 p-4 rounded-2xl bg-emerald-950/40 border border-emerald-500/40">
+              <div class="flex items-center gap-2 text-emerald-300 font-bold text-sm">
+                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                <span>Payment Confirmed! Connect on WhatsApp</span>
+              </div>
+              <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs font-semibold">
+                IMPORTANT: Only Message Allowed — No Call Allowed (सिर्फ मैसेज करें, कॉल न करें)
+              </div>
+              <div class="text-xs text-slate-300">
+                WhatsApp Number: <span class="font-bold text-white">${escapeHtml(config.whatsapp)}</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <a href="${waLink}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition-all">
+                  <span>Message on WhatsApp</span>
+                </a>
+                <button id="modalDownloadBtn" type="button" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-semibold border border-slate-600 transition-all">
+                  <span>Download ${escapeHtml(app.fileName)}</span>
+                </button>
+              </div>
+            </div>
+          ` : `
+            <button id="modalDownloadBtn" type="button" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow-lg transition-all">
+              Download Free (${escapeHtml(app.fileName)})
+            </button>
+          `}
+        `;
+
+        appModal.classList.remove('hidden');
+        appModal.classList.add('flex');
+        if (window.lucide) lucide.createIcons();
+
+        const copyBtn = document.getElementById('copyUpiBtn');
+        if (copyBtn) {
+          copyBtn.addEventListener('click', () => {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(config.upiId).catch(() => {});
+            } else {
+              const tmp = document.createElement('input');
+              tmp.value = config.upiId;
+              document.body.appendChild(tmp);
+              tmp.select();
+              document.execCommand('copy');
+              tmp.remove();
+            }
+            showToast('UPI ID copied!', 'success');
+          });
+        }
+
+        const confirmPaidBtn = document.getElementById('confirmPaidBtn');
+        if (confirmPaidBtn) {
+          confirmPaidBtn.addEventListener('click', () => {
+            document.getElementById('paymentStepBox').classList.add('hidden');
+            document.getElementById('postPaymentBox').classList.remove('hidden');
+            showToast('WhatsApp support & download unlocked!', 'success');
+          });
+        }
+
+        const dlBtn = document.getElementById('modalDownloadBtn');
+        if (dlBtn) {
+          dlBtn.addEventListener('click', () => triggerDownload(app));
+        }
+      }
+
+      function closeAppModal() {
+        appModal.classList.add('hidden');
+        appModal.classList.remove('flex');
+      }
+
+      function renderAdminAppsList() {
+        const list = document.getElementById('adminAppsList');
+        list.innerHTML = apps.map((app) => `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-white truncate">${escapeHtml(app.name)}</div>
+              <div class="text-[11px] text-slate-400">${escapeHtml(app.category)} &bull; ${app.pricing === 'Free' ? 'Free' : '₹' + app.price} &bull; ${escapeHtml(app.fileName)}</div>
+            </div>
+            <button type="button" data-delete-app="${escapeHtml(app.id)}" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-xs font-semibold shrink-0">Delete</button>
+          </div>
+        `).join('');
+      }
+
+      function openAdminModal() {
+        document.getElementById('settingUpiId').value = config.upiId;
+        document.getElementById('settingWhatsapp').value = config.whatsapp;
+        if (adminUnlocked) {
+          adminPinGate.classList.add('hidden');
+          adminDashboard.classList.remove('hidden');
+          renderAdminAppsList();
+        } else {
+          adminPinGate.classList.remove('hidden');
+          adminDashboard.classList.add('hidden');
+        }
+        adminModal.classList.remove('hidden');
+        adminModal.classList.add('flex');
+      }
+
+      function closeAdminModal() {
+        adminModal.classList.add('hidden');
+        adminModal.classList.remove('flex');
+      }
+
+      // Event Listeners
+      document.getElementById('brandHomeBtn').addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      document.getElementById('openAdminBtn').addEventListener('click', openAdminModal);
+      
+      document.getElementById('closeAdminModalBtn').addEventListener('click', closeAdminModal);
+      document.getElementById('closeAppModalBtn').addEventListener('click', closeAppModal);
+
+      appModal.addEventListener('click', (e) => {
+        if (e.target === appModal) closeAppModal();
+      });
+      adminModal.addEventListener('click', (e) => {
+        if (e.target === adminModal) closeAdminModal();
+      });
+
+      // Delegated app card click
+      appsGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-open-app]');
+        if (btn) openAppModal(btn.getAttribute('data-open-app'));
+      });
+
+      // Platform highlight jump
+      document.querySelectorAll('[data-platform-jump]').forEach((card) => {
+        card.addEventListener('click', () => {
+          const cat = card.getAttribute('data-platform-jump');
+          activeCategory = cat;
+          document.querySelectorAll('.cat-tab').forEach((t) => {
+            const isMatch = t.getAttribute('data-cat') === cat;
+            t.className = isMatch
+              ? 'cat-tab px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-indigo-600 text-white transition-all'
+              : 'cat-tab px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-700 transition-all';
+          });
+          renderApps();
+          document.getElementById('apps-section').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      // Category tabs
+      categoryTabs.addEventListener('click', (e) => {
+        const tab = e.target.closest('.cat-tab');
+        if (!tab) return;
+        activeCategory = tab.getAttribute('data-cat');
+        document.querySelectorAll('.cat-tab').forEach((t) => {
+          const isMatch = t === tab;
+          t.className = isMatch
+            ? 'cat-tab px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-indigo-600 text-white transition-all'
+            : 'cat-tab px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-700 transition-all';
+        });
+        renderApps();
+      });
+
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderApps();
+      });
+
+      priceFilterEl.addEventListener('change', (e) => {
+        priceFilter = e.target.value;
+        renderApps();
+      });
+
+      // Admin PIN unlock with 3-attempt lockout
+      let failedPinAttempts = 0;
+      let pinLockUntil = 0;
+      const pinLockoutMsg = document.getElementById('pinLockoutMsg');
+
+      document.getElementById('unlockAdminBtn').addEventListener('click', () => {
+        const now = Date.now();
+        if (now < pinLockUntil) {
+          const secs = Math.ceil((pinLockUntil - now) / 1000);
+          pinLockoutMsg.textContent = `Too many wrong attempts. Try again in ${secs}s.`;
+          pinLockoutMsg.classList.remove('hidden');
+          showToast(`Locked for ${secs}s`, 'error');
+          return;
+        }
+        if (adminPinInput.value.trim() === config.pin) {
+          failedPinAttempts = 0;
+          pinLockoutMsg.classList.add('hidden');
+          adminUnlocked = true;
+          adminPinInput.value = '';
+          adminPinGate.classList.add('hidden');
+          adminDashboard.classList.remove('hidden');
+          renderAdminAppsList();
+          showToast('Owner Admin unlocked!', 'success');
+        } else {
+          failedPinAttempts += 1;
+          adminPinInput.value = '';
+          if (failedPinAttempts >= 3) {
+            pinLockUntil = Date.now() + 60000;
+            failedPinAttempts = 0;
+            pinLockoutMsg.textContent = 'Access temporarily locked for 60 seconds due to 3 wrong attempts.';
+            pinLockoutMsg.classList.remove('hidden');
+            showToast('Locked for 60 seconds!', 'error');
+          } else {
+            showToast(`Incorrect Owner PIN (${3 - failedPinAttempts} tries left)`, 'error');
+          }
+        }
+      });
+
+      document.getElementById('lockAdminBtn').addEventListener('click', () => {
+        adminUnlocked = false;
+        adminDashboard.classList.add('hidden');
+        adminPinGate.classList.remove('hidden');
+        closeAdminModal();
+        showToast('Owner Admin locked.', 'success');
+      });
+
+      // Admin sub-tabs
+      document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-admin-tab');
+          document.querySelectorAll('.admin-tab-btn').forEach((b) => {
+            b.className = b === btn
+              ? 'admin-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white'
+              : 'admin-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300';
+          });
+          document.getElementById('publishAppForm').classList.toggle('hidden', target !== 'publish');
+          document.getElementById('paymentSettingsForm').classList.toggle('hidden', target !== 'payments');
+          document.getElementById('manageAppsPanel').classList.toggle('hidden', target !== 'manage');
+        });
+      });
+
+      // Pricing toggle in publish form
+      document.getElementById('formAppPricing').addEventListener('change', (e) => {
+        document.getElementById('priceFieldWrap').classList.toggle('hidden', e.target.value === 'Free');
+      });
+
+      // File upload picker
+      document.getElementById('formAppFile').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        pendingUploadedFile = file;
+        const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+        document.getElementById('uploadFileLabel').textContent = `Selected: ${file.name} (${sizeMb} MB)`;
+      });
+
+      // Publish new app
+      document.getElementById('publishAppForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('formAppName').value.trim();
+        const category = document.getElementById('formAppCategory').value;
+        const pricing = document.getElementById('formAppPricing').value;
+        const price = pricing === 'Free' ? 0 : Number(document.getElementById('formAppPrice').value || 99);
+        const version = document.getElementById('formAppVersion').value.trim() || 'v1.0';
+        const desc = document.getElementById('formAppDesc').value.trim();
+        const instructions = document.getElementById('formAppInstructions').value.trim() || 'Download and follow on-screen setup steps.';
+
+        const id = 'app-' + Date.now();
+        let fileName = `${name.replace(/\s+/g, '')}_${version}.apk`;
+        let size = '12.0 MB';
+        let hasBlob = false;
+
+        if (pendingUploadedFile) {
+          fileName = pendingUploadedFile.name;
+          size = Math.max(0.1, pendingUploadedFile.size / (1024 * 1024)).toFixed(1) + ' MB';
+          sessionBlobUrls[id] = URL.createObjectURL(pendingUploadedFile);
+          hasBlob = true;
+        }
+
+        apps.unshift({ id, name, category, pricing, price, version, size, fileName, desc, instructions, hasBlob });
+        safeSave(STORAGE_KEY_APPS, apps);
+
+        e.target.reset();
+        pendingUploadedFile = null;
+        document.getElementById('uploadFileLabel').textContent = 'Tap to pick .apk, .exe, or .zip from File Manager / WhatsApp';
+        document.getElementById('priceFieldWrap').classList.remove('hidden');
+
+        renderApps();
+        renderAdminAppsList();
+        showToast(`${name} published to AadiAdarsh Studio!`, 'success');
+      });
+
+      // Save payment & WhatsApp settings
+      document.getElementById('paymentSettingsForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const newUpi = document.getElementById('settingUpiId').value.trim();
+        const newWa = document.getElementById('settingWhatsapp').value.trim();
+        const newPin = document.getElementById('settingAdminPin').value.trim();
+
+        if (newUpi) config.upiId = newUpi;
+        if (newWa) config.whatsapp = newWa;
+        if (newPin) config.pin = newPin;
+
+        safeSave(STORAGE_KEY_CFG, config);
+        renderFooterContact();
+        document.getElementById('settingAdminPin').value = '';
+        showToast('UPI ID & WhatsApp settings updated!', 'success');
+      });
+
+      // Delete app in admin
+      document.getElementById('adminAppsList').addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-delete-app]');
+        if (!delBtn) return;
+        const id = delBtn.getAttribute('data-delete-app');
+        apps = apps.filter((a) => a.id !== id);
+        safeSave(STORAGE_KEY_APPS, apps);
+        renderApps();
+        renderAdminAppsList();
+        showToast('App removed from store.', 'success');
+      });
+
+      // Scroll reveal observer
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, { threshold: 0.1 });
+
+      document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+      // Init
+      renderFooterContact();
+      renderApps();
+      if (window.lucide) lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>
