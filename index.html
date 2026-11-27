@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -408,6 +409,11 @@
     (function () {
       const STORAGE_KEY_APPS = 'aadiadarsh_apps_v2';
       const STORAGE_KEY_CFG = 'aadiadarsh_cfg_v1';
+      const SUPABASE_URL = 'https://xsnoxhgmgolvokafhzjf.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_5pLYwIR_mQfQxH1qoDCIw_5eCv3iiP';
+      const sb = (window.supabase && window.supabase.createClient)
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+        : null;
 
       const defaultConfig = {
         upiId: '9602779843@paytm',
@@ -644,7 +650,17 @@
       }
 
       function triggerDownload(app) {
-        if (sessionBlobUrls[app.id]) {
+        if (app.fileUrl) {
+          const a = document.createElement('a');
+          a.href = app.fileUrl;
+          a.download = app.fileName || 'app.apk';
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          showToast(`Downloading ${app.fileName}...`, 'success');
+        } else if (sessionBlobUrls[app.id]) {
           const a = document.createElement('a');
           a.href = sessionBlobUrls[app.id];
           a.download = app.fileName || 'app.apk';
@@ -955,9 +971,14 @@
         document.getElementById('uploadFileLabel').textContent = `Selected: ${file.name} (${sizeMb} MB)`;
       });
 
-      // Publish new app
-      document.getElementById('publishAppForm').addEventListener('submit', (e) => {
+      // Publish new app (syncs to Supabase DB & Storage when available)
+      document.getElementById('publishAppForm').addEventListener('submit', async (e) => {
         e.preventDefault();
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        const origBtnText = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Publishing...';
+
         const name = document.getElementById('formAppName').value.trim();
         const category = document.getElementById('formAppCategory').value;
         const pricing = document.getElementById('formAppPricing').value;
@@ -970,25 +991,52 @@
         let fileName = `${name.replace(/\s+/g, '')}_${version}.apk`;
         let size = '12.0 MB';
         let hasBlob = false;
+        let fileUrl = '';
 
         if (pendingUploadedFile) {
           fileName = pendingUploadedFile.name;
-          size = Math.max(0.1, pendingUploadedFile.size / (1024 * 1024)).toFixed(1) + ' MB';
+          size = Math.max(0.1, pendingUploadedFile.size / (1024 * 1024)).toFixed(2) + ' MB';
           sessionBlobUrls[id] = URL.createObjectURL(pendingUploadedFile);
           hasBlob = true;
+
+          if (sb) {
+            try {
+              const safePath = `${id}_${fileName.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+              const { error: upErr } = await sb.storage.from('apks').upload(safePath, pendingUploadedFile, { upsert: true });
+              if (!upErr) {
+                const { data: pubData } = sb.storage.from('apks').getPublicUrl(safePath);
+                if (pubData && pubData.publicUrl) fileUrl = pubData.publicUrl;
+              }
+            } catch (err) {}
+          }
         }
 
-        apps.unshift({ id, name, category, pricing, price, version, size, fileName, desc, instructions, hasBlob });
+        const newApp = { id, name, category, pricing, price, version, size, fileName, fileUrl, desc, instructions, hasBlob };
+        let syncedCloud = false;
+
+        if (sb) {
+          try {
+            const { error: dbErr } = await sb.from('studio_apps').insert([{
+              id, name, category, pricing, price, version, size,
+              file_name: fileName, file_url: fileUrl, description: desc, instructions
+            }]);
+            if (!dbErr) syncedCloud = true;
+          } catch (err) {}
+        }
+
+        apps.unshift(newApp);
         safeSave(STORAGE_KEY_APPS, apps);
 
         e.target.reset();
         pendingUploadedFile = null;
         document.getElementById('uploadFileLabel').textContent = 'Tap to pick .apk, .exe, or .zip from File Manager / WhatsApp';
         document.getElementById('priceFieldWrap').classList.remove('hidden');
+        submitBtn.disabled = false;
+        submitBtn.textContent = origBtnText;
 
         renderApps();
         renderAdminAppsList();
-        showToast(`${name} published to AadiAdarsh Studio!`, 'success');
+        showToast(syncedCloud ? `${name} published live for all users!` : `${name} saved locally!`, 'success');
       });
 
       // Save payment & WhatsApp settings
@@ -1008,11 +1056,16 @@
         showToast('UPI ID & WhatsApp settings updated!', 'success');
       });
 
-      // Delete app in admin
-      document.getElementById('adminAppsList').addEventListener('click', (e) => {
+      // Delete app in admin (also removes from Supabase)
+      document.getElementById('adminAppsList').addEventListener('click', async (e) => {
         const delBtn = e.target.closest('[data-delete-app]');
         if (!delBtn) return;
         const id = delBtn.getAttribute('data-delete-app');
+        if (sb) {
+          try {
+            await sb.from('studio_apps').delete().eq('id', id);
+          } catch (err) {}
+        }
         apps = apps.filter((a) => a.id !== id);
         safeSave(STORAGE_KEY_APPS, apps);
         renderApps();
@@ -1031,9 +1084,39 @@
 
       document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
 
+      async function loadCloudApps() {
+        if (!sb) return;
+        try {
+          const { data, error } = await sb.from('studio_apps').select('*').order('created_at', { ascending: false });
+          if (!error && Array.isArray(data) && data.length > 0) {
+            const cloudApps = data.map((row) => ({
+              id: row.id,
+              name: row.name,
+              category: row.category,
+              pricing: row.pricing,
+              price: row.price || 0,
+              version: row.version || 'v1.0',
+              size: row.size || '1.0 MB',
+              fileName: row.file_name || 'app.apk',
+              fileUrl: row.file_url || '',
+              desc: row.description || '',
+              instructions: row.instructions || '',
+              hasBlob: Boolean(row.file_url)
+            }));
+            const cloudIds = new Set(cloudApps.map((a) => a.id));
+            const remainingDefaults = defaultApps.filter((a) => !cloudIds.has(a.id));
+            apps = [...cloudApps, ...remainingDefaults];
+            safeSave(STORAGE_KEY_APPS, apps);
+            renderApps();
+            if (adminUnlocked) renderAdminAppsList();
+          }
+        } catch (err) {}
+      }
+
       // Init
       renderFooterContact();
       renderApps();
+      loadCloudApps();
       if (window.lucide) lucide.createIcons();
     })();
   </script>
