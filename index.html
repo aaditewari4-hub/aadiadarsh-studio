@@ -407,10 +407,10 @@
 
   <script>
     (function () {
-      const STORAGE_KEY_APPS = 'aadiadarsh_apps_v2';
+      const STORAGE_KEY_APPS = 'aadiadarsh_apps_v3';
       const STORAGE_KEY_CFG = 'aadiadarsh_cfg_v2';
       const SUPABASE_URL = 'https://xsnoxhgmgolvokafhzjf.supabase.co';
-      const SUPABASE_KEY = 'sb_publishable_5pLYwIR_mQfQxH1qoDCIw_5eCv3iiP';
+      const SUPABASE_KEY = 'sb_publishable_5pLYwIR_mOfQXH1qo0DCIw_5eCv3IlP';
       const sb = (window.supabase && window.supabase.createClient)
         ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
         : null;
@@ -537,8 +537,8 @@
       }
 
       let config = Object.assign({}, defaultConfig, safeLoad(STORAGE_KEY_CFG, {}));
-      let apps = safeLoad(STORAGE_KEY_APPS, defaultApps);
-      if (!Array.isArray(apps) || apps.length === 0) apps = defaultApps;
+      let apps = safeLoad(STORAGE_KEY_APPS, []);
+      if (!Array.isArray(apps)) apps = [];
 
       let activeCategory = 'All';
       let searchQuery = '';
@@ -1020,7 +1020,11 @@
               id, name, category, pricing, price, version, size,
               file_name: fileName, file_url: fileUrl, description: desc, instructions
             }]);
-            if (!dbErr) syncedCloud = true;
+            if (!dbErr) {
+              syncedCloud = true;
+            } else {
+              showToast('Cloud error: ' + dbErr.message, 'error');
+            }
           } catch (err) {}
         }
 
@@ -1088,8 +1092,8 @@
         if (!sb) return;
         try {
           const { data, error } = await sb.from('studio_apps').select('*').order('created_at', { ascending: false });
-          if (!error && Array.isArray(data) && data.length > 0) {
-            const cloudApps = data.map((row) => ({
+          if (!error && Array.isArray(data)) {
+            apps = data.map((row) => ({
               id: row.id,
               name: row.name,
               category: row.category,
@@ -1103,14 +1107,15 @@
               instructions: row.instructions || '',
               hasBlob: Boolean(row.file_url)
             }));
-            const cloudIds = new Set(cloudApps.map((a) => a.id));
-            const remainingDefaults = defaultApps.filter((a) => !cloudIds.has(a.id));
-            apps = [...cloudApps, ...remainingDefaults];
             safeSave(STORAGE_KEY_APPS, apps);
             renderApps();
             if (adminUnlocked) renderAdminAppsList();
+          } else if (error) {
+            showToast('Cloud sync error: ' + error.message, 'error');
           }
-        } catch (err) {}
+        } catch (err) {
+          showToast('Cloud sync failed', 'error');
+        }
       }
 
       // Init
