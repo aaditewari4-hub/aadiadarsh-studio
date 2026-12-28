@@ -346,7 +346,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-medium text-slate-300 mb-1">Pricing Type</label>
               <select id="formAppPricing" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500">
@@ -354,13 +354,20 @@
                 <option value="Free">Free</option>
               </select>
             </div>
-            <div id="priceFieldWrap">
-              <label class="block text-xs font-medium text-slate-300 mb-1">Price (₹ INR)</label>
-              <input id="formAppPrice" type="number" min="1" value="199" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
-            </div>
             <div>
               <label class="block text-xs font-medium text-slate-300 mb-1">Version</label>
               <input id="formAppVersion" type="text" value="v1.0" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+
+          <div id="priceFieldWrap" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Original Price / MRP (₹) <span class="text-slate-500">(optional)</span></label>
+              <input id="formAppOriginalPrice" type="number" min="0" placeholder="e.g., 499 (shown cut)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Offer Price / Selling Price (₹ INR) *</label>
+              <input id="formAppPrice" type="number" min="1" value="299" placeholder="e.g., 299" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
             </div>
           </div>
 
@@ -631,9 +638,21 @@
         }
 
         appsGrid.innerHTML = filtered.map((app) => {
+          const mrpVal = Number(app.originalPrice || 0);
+          const sellVal = Number(app.price || 0);
+          const hasDiscount = app.pricing === 'Paid' && mrpVal > sellVal && sellVal > 0;
+          const offPct = hasDiscount ? Math.round(((mrpVal - sellVal) / mrpVal) * 100) : 0;
           const priceTag = app.pricing === 'Free'
             ? '<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300">FREE</span>'
-            : `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300">&#8377;${Number(app.price)}</span>`;
+            : hasDiscount
+              ? `<div class="flex items-center gap-1.5 flex-wrap justify-end">
+                   <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">${offPct}% OFF</span>
+                   <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 inline-flex items-center gap-1.5">
+                     <span class="line-through text-slate-400 font-medium text-[11px]">&#8377;${mrpVal}</span>
+                     <span>&#8377;${sellVal}</span>
+                   </span>
+                 </div>`
+              : `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300">&#8377;${sellVal}</span>`;
 
           const actionLabel = app.pricing === 'Free' ? 'Download' : 'Buy Now';
           const actionClass = app.pricing === 'Free'
@@ -726,9 +745,15 @@
 
           ${isPaid ? `
             <div id="paymentStepBox" class="space-y-3 p-4 rounded-2xl bg-indigo-950/40 border border-indigo-500/30">
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between gap-2">
                 <span class="text-xs text-slate-300 font-medium">Lifetime One-Time Access</span>
-                <span class="text-xl font-extrabold text-amber-300">&#8377;${Number(app.price)}</span>
+                <div class="flex items-center gap-2">
+                  ${Number(app.originalPrice || 0) > Number(app.price || 0) && Number(app.price || 0) > 0
+                    ? `<span class="text-sm line-through text-slate-400 font-medium">&#8377;${Number(app.originalPrice)}</span>
+                       <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300">${Math.round(((Number(app.originalPrice) - Number(app.price)) / Number(app.originalPrice)) * 100)}% OFF</span>`
+                    : ''}
+                  <span class="text-xl font-extrabold text-amber-300">&#8377;${Number(app.price)}</span>
+                </div>
               </div>
 
               <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80">
@@ -822,7 +847,7 @@
           <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/90 border border-slate-800">
             <div class="min-w-0">
               <div class="text-sm font-semibold text-white truncate">${escapeHtml(app.name)}</div>
-              <div class="text-[11px] text-slate-400">${escapeHtml(app.category)} &bull; ${app.pricing === 'Free' ? 'Free' : '₹' + app.price} &bull; ${escapeHtml(app.fileName)}</div>
+              <div class="text-[11px] text-slate-400">${escapeHtml(app.category)} &bull; ${app.pricing === 'Free' ? 'Free' : (Number(app.originalPrice || 0) > Number(app.price || 0) ? '<span class="line-through text-slate-500 mr-1">₹' + Number(app.originalPrice) + '</span>₹' + Number(app.price) : '₹' + Number(app.price))} &bull; ${escapeHtml(app.fileName)}</div>
             </div>
             <button type="button" data-delete-app="${escapeHtml(app.id)}" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-xs font-semibold shrink-0">Delete</button>
           </div>
@@ -999,6 +1024,8 @@
         const category = document.getElementById('formAppCategory').value;
         const pricing = document.getElementById('formAppPricing').value;
         const price = pricing === 'Free' ? 0 : Number(document.getElementById('formAppPrice').value || 99);
+        const rawOrig = pricing === 'Free' ? 0 : Number(document.getElementById('formAppOriginalPrice').value || 0);
+        const originalPrice = rawOrig > price ? rawOrig : 0;
         const version = document.getElementById('formAppVersion').value.trim() || 'v1.0';
         const desc = document.getElementById('formAppDesc').value.trim();
         const instructions = document.getElementById('formAppInstructions').value.trim() || 'Download and follow on-screen setup steps.';
@@ -1027,15 +1054,24 @@
           }
         }
 
-        const newApp = { id, name, category, pricing, price, version, size, fileName, fileUrl, desc, instructions, hasBlob };
+        const newApp = { id, name, category, pricing, price, originalPrice, version, size, fileName, fileUrl, desc, instructions, hasBlob };
         let syncedCloud = false;
 
         if (sb) {
           try {
-            const { error: dbErr } = await sb.from('studio_apps').insert([{
-              id, name, category, pricing, price, version, size,
+            const rowPayload = {
+              id, name, category, pricing, price, original_price: originalPrice, version, size,
               file_name: fileName, file_url: fileUrl, description: desc, instructions
-            }]);
+            };
+            let { error: dbErr } = await sb.from('studio_apps').insert([rowPayload]);
+            if (dbErr && /original_price/i.test(dbErr.message || '')) {
+              delete rowPayload.original_price;
+              const retry = await sb.from('studio_apps').insert([rowPayload]);
+              dbErr = retry.error;
+              if (!dbErr) {
+                showToast('Published! Run SQL to sync MRP price across devices.', 'success');
+              }
+            }
             if (!dbErr) {
               syncedCloud = true;
             } else {
@@ -1115,6 +1151,7 @@
               category: row.category,
               pricing: row.pricing,
               price: row.price || 0,
+              originalPrice: row.original_price || 0,
               version: row.version || 'v1.0',
               size: row.size || '1.0 MB',
               fileName: row.file_name || 'app.apk',
