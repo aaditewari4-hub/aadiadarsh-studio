@@ -189,8 +189,8 @@
       </div>
     </section>
 
-    <!-- Platform Highlight Sections (Android, Computer, Laptop) -->
-    <section id="platforms-section" class="reveal grid grid-cols-1 md:grid-cols-3 gap-4">
+    <!-- Platform Highlight Sections (Android, Computer, Laptop, Both) -->
+    <section id="platforms-section" class="reveal grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <button type="button" data-platform-jump="Android" class="platform-card glass-card rounded-2xl p-5 text-left transition-all group">
         <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
           <i data-lucide="smartphone" class="w-5 h-5 text-emerald-400"></i>
@@ -213,6 +213,14 @@
         </div>
         <h2 class="text-base font-bold text-white">Laptop Tools</h2>
         <p class="text-xs text-slate-400 mt-1">Lightweight, battery-friendly apps and enhancers tailored for laptops on the go.</p>
+      </button>
+
+      <button type="button" data-platform-jump="Both" class="platform-card glass-card rounded-2xl p-5 text-left transition-all group">
+        <div class="w-10 h-10 rounded-xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+          <i data-lucide="monitor-smartphone" class="w-5 h-5 text-violet-400"></i>
+        </div>
+        <h2 class="text-base font-bold text-white">Mobile + PC (Both)</h2>
+        <p class="text-xs text-slate-400 mt-1">Cross-platform apps with both Mobile &amp; Laptop files — control your PC remotely from phone.</p>
       </button>
     </section>
 
@@ -244,6 +252,7 @@
         <button type="button" data-cat="Android" class="cat-tab px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-700 transition-all">Android (APK)</button>
         <button type="button" data-cat="Computer" class="cat-tab px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-700 transition-all">Computer</button>
         <button type="button" data-cat="Laptop" class="cat-tab px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-700 transition-all">Laptop</button>
+        <button type="button" data-cat="Both" class="cat-tab px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-700 transition-all">Mobile + PC (Both)</button>
       </div>
 
       <!-- Apps Grid -->
@@ -273,7 +282,7 @@
 
   <!-- Footer -->
   <footer class="relative z-10 border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
-    <p>&copy; 2026 AadiAdarsh Studio. All rights reserved. Built for Android, Computer &amp; Laptop users.</p>
+    <p>&copy; 2026 AadiAdarsh Studio. All rights reserved. Built for Android, Computer, Laptop &amp; Cross-Platform users.</p>
   </footer>
 
   <!-- App Detail & Payment Modal -->
@@ -342,6 +351,7 @@
                 <option value="Android">Android (APK)</option>
                 <option value="Computer">Computer Software</option>
                 <option value="Laptop">Laptop Tool</option>
+                <option value="Both">Mobile + PC / Laptop (Both Files)</option>
               </select>
             </div>
           </div>
@@ -373,12 +383,23 @@
 
           <!-- Direct APK / Software File Upload -->
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Upload APK / File (File Manager, WhatsApp, Drive, PC)</label>
+            <label id="primaryFileHeading" class="block text-xs font-medium text-slate-300 mb-1">Upload APK / File (File Manager, WhatsApp, Drive, PC)</label>
             <label class="flex flex-col items-center justify-center w-full p-4 rounded-2xl border-2 border-dashed border-slate-700 hover:border-cyan-400 bg-slate-900/60 cursor-pointer transition-colors text-center">
               <i data-lucide="file-up" class="w-6 h-6 text-cyan-400 mb-1.5"></i>
               <span id="uploadFileLabel" class="text-xs sm:text-sm text-slate-200 font-medium">Tap to pick .apk, .exe, or .zip from File Manager / WhatsApp</span>
               <span class="text-[11px] text-slate-400 mt-0.5">Actual file upload — no external link required</span>
               <input id="formAppFile" type="file" accept=".apk,.exe,.msi,.zip,.dmg,.rar,*/*" class="hidden" />
+            </label>
+          </div>
+
+          <!-- Optional Second File Upload for Mobile + PC (Both) -->
+          <div id="secondFileWrap" class="hidden">
+            <label class="block text-xs font-medium text-violet-300 mb-1">Upload Laptop / PC File (.exe, .zip, .msi) — For Both Devices</label>
+            <label class="flex flex-col items-center justify-center w-full p-4 rounded-2xl border-2 border-dashed border-violet-500/40 hover:border-violet-400 bg-violet-950/20 cursor-pointer transition-colors text-center">
+              <i data-lucide="laptop" class="w-6 h-6 text-violet-400 mb-1.5"></i>
+              <span id="uploadFileLabel2" class="text-xs sm:text-sm text-slate-200 font-medium">Tap to pick Laptop/PC .exe, .zip, or .msi file</span>
+              <span class="text-[11px] text-slate-400 mt-0.5">Both Mobile &amp; Laptop download buttons will appear on this app</span>
+              <input id="formAppFile2" type="file" accept=".exe,.msi,.zip,.dmg,.rar,.apk,*/*" class="hidden" />
             </label>
           </div>
 
@@ -540,7 +561,9 @@
 
       // In-memory Blob URLs for files uploaded in the current browser session
       const sessionBlobUrls = {};
+      const sessionBlobUrls2 = {};
       let pendingUploadedFile = null;
+      let pendingUploadedFile2 = null;
 
       function safeLoad(key, fallback) {
         try {
@@ -612,6 +635,7 @@
       }
 
       function getCategoryBadge(cat) {
+        if (cat === 'Both') return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-violet-500/15 text-violet-300 border border-violet-500/30">Mobile + PC (Both)</span>';
         if (cat === 'Android') return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Android APK</span>';
         if (cat === 'Computer') return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Computer</span>';
         return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Laptop</span>';
@@ -668,7 +692,7 @@
                 </div>
                 <div>
                   <h3 class="text-lg font-bold text-white leading-snug">${escapeHtml(app.name)}</h3>
-                  <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(app.version)} &bull; ${escapeHtml(app.size)} &bull; ${escapeHtml(app.fileName)}</p>
+                  <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(app.version)} &bull; ${app.fileName2 ? '2 Files (Mobile + PC)' : `${escapeHtml(app.size)} &bull; ${escapeHtml(app.fileName)}`}</p>
                 </div>
                 <p class="text-xs sm:text-sm text-slate-300 leading-relaxed line-clamp-3">${escapeHtml(app.desc)}</p>
               </div>
@@ -684,38 +708,42 @@
         }).join('');
       }
 
-      function triggerDownload(app) {
-        if (app.fileUrl) {
+      function triggerDownload(app, slot) {
+        const isSecond = slot === 2;
+        const targetUrl = isSecond ? app.fileUrl2 : app.fileUrl;
+        const targetName = isSecond ? (app.fileName2 || 'pc_installer.zip') : (app.fileName || 'app.apk');
+        const blobUrl = isSecond ? sessionBlobUrls2[app.id] : sessionBlobUrls[app.id];
+
+        if (targetUrl) {
           const a = document.createElement('a');
-          a.href = app.fileUrl;
-          a.download = app.fileName || 'app.apk';
+          a.href = targetUrl;
+          a.download = targetName;
           a.target = '_blank';
           a.rel = 'noopener noreferrer';
           document.body.appendChild(a);
           a.click();
           a.remove();
-          showToast(`Downloading ${app.fileName}...`, 'success');
-        } else if (sessionBlobUrls[app.id]) {
+          showToast(`Downloading ${targetName}...`, 'success');
+        } else if (blobUrl) {
           const a = document.createElement('a');
-          a.href = sessionBlobUrls[app.id];
-          a.download = app.fileName || 'app.apk';
+          a.href = blobUrl;
+          a.download = targetName;
           document.body.appendChild(a);
           a.click();
           a.remove();
-          showToast(`Downloading ${app.fileName}...`, 'success');
+          showToast(`Downloading ${targetName}...`, 'success');
         } else {
-          // Generate a starter info/installer placeholder if no binary was uploaded yet in this session
-          const content = `AadiAdarsh Studio Official Package\nApp: ${app.name}\nVersion: ${app.version}\nPlatform: ${app.category}\n\nInstructions:\n${app.instructions}\n\nSupport (Message Only, No Calls): ${config.whatsapp}\n`;
+          const content = `AadiAdarsh Studio Official Package\nApp: ${app.name}\nVersion: ${app.version}\nPlatform: ${app.category}\nFile: ${targetName}\n\nInstructions:\n${app.instructions}\n\nSupport (Message Only, No Calls): ${config.whatsapp}\n`;
           const blob = new Blob([content], { type: 'text/plain' });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `${app.fileName || app.name}.txt`;
+          a.download = `${targetName}.txt`;
           document.body.appendChild(a);
           a.click();
           a.remove();
           URL.revokeObjectURL(url);
-          showToast('Starter package downloaded. Upload your real .apk in Owner Admin!', 'success');
+          showToast('Starter package downloaded. Upload your real file in Owner Admin!', 'success');
         }
       }
 
@@ -732,7 +760,7 @@
           <div class="space-y-2 pr-8">
             <div class="flex items-center gap-2">
               ${getCategoryBadge(app.category)}
-              <span class="text-xs text-slate-400">${escapeHtml(app.version)} &bull; ${escapeHtml(app.size)}</span>
+              <span class="text-xs text-slate-400">${escapeHtml(app.version)} &bull; ${app.fileName2 ? `Mobile: ${escapeHtml(app.size)} | PC: ${escapeHtml(app.size2 || 'File')}` : escapeHtml(app.size)}</span>
             </div>
             <h3 class="text-2xl font-bold text-white">${escapeHtml(app.name)}</h3>
             <p class="text-sm text-slate-300 leading-relaxed">${escapeHtml(app.desc)}</p>
@@ -784,14 +812,34 @@
               <div class="text-xs text-slate-300">
                 WhatsApp Number: <span class="font-bold text-white">${escapeHtml(config.whatsapp)}</span>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="grid grid-cols-1 ${app.fileName2 ? '' : 'sm:grid-cols-2'} gap-2.5">
                 <a href="${waLink}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition-all">
                   <span>Message on WhatsApp</span>
                 </a>
-                <button id="modalDownloadBtn" type="button" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-semibold border border-slate-600 transition-all">
-                  <span>Download ${escapeHtml(app.fileName)}</span>
-                </button>
+                ${app.fileName2 ? `
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button id="modalDownloadBtn" type="button" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold border border-emerald-500/40 transition-all">
+                      <span>Mobile: ${escapeHtml(app.fileName)}</span>
+                    </button>
+                    <button id="modalDownloadBtn2" type="button" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-violet-600/30 hover:bg-violet-600/50 text-violet-100 text-xs font-semibold border border-violet-500/50 transition-all">
+                      <span>PC/Laptop: ${escapeHtml(app.fileName2)}</span>
+                    </button>
+                  </div>
+                ` : `
+                  <button id="modalDownloadBtn" type="button" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-semibold border border-slate-600 transition-all">
+                    <span>Download ${escapeHtml(app.fileName)}</span>
+                  </button>
+                `}
               </div>
+            </div>
+          ` : app.fileName2 ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button id="modalDownloadBtn" type="button" class="w-full py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow-lg transition-all">
+                Mobile APK (${escapeHtml(app.fileName)})
+              </button>
+              <button id="modalDownloadBtn2" type="button" class="w-full py-3 px-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs sm:text-sm font-bold shadow-lg transition-all">
+                PC / Laptop (${escapeHtml(app.fileName2)})
+              </button>
             </div>
           ` : `
             <button id="modalDownloadBtn" type="button" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow-lg transition-all">
@@ -832,7 +880,11 @@
 
         const dlBtn = document.getElementById('modalDownloadBtn');
         if (dlBtn) {
-          dlBtn.addEventListener('click', () => triggerDownload(app));
+          dlBtn.addEventListener('click', () => triggerDownload(app, 1));
+        }
+        const dlBtn2 = document.getElementById('modalDownloadBtn2');
+        if (dlBtn2) {
+          dlBtn2.addEventListener('click', () => triggerDownload(app, 2));
         }
       }
 
@@ -847,7 +899,7 @@
           <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/90 border border-slate-800">
             <div class="min-w-0">
               <div class="text-sm font-semibold text-white truncate">${escapeHtml(app.name)}</div>
-              <div class="text-[11px] text-slate-400">${escapeHtml(app.category)} &bull; ${app.pricing === 'Free' ? 'Free' : (Number(app.originalPrice || 0) > Number(app.price || 0) ? '<span class="line-through text-slate-500 mr-1">₹' + Number(app.originalPrice) + '</span>₹' + Number(app.price) : '₹' + Number(app.price))} &bull; ${escapeHtml(app.fileName)}</div>
+              <div class="text-[11px] text-slate-400">${escapeHtml(app.category)} &bull; ${app.pricing === 'Free' ? 'Free' : (Number(app.originalPrice || 0) > Number(app.price || 0) ? '<span class="line-through text-slate-500 mr-1">₹' + Number(app.originalPrice) + '</span>₹' + Number(app.price) : '₹' + Number(app.price))} &bull; ${escapeHtml(app.fileName)}${app.fileName2 ? ' + ' + escapeHtml(app.fileName2) : ''}</div>
             </div>
             <button type="button" data-delete-app="${escapeHtml(app.id)}" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-xs font-semibold shrink-0">Delete</button>
           </div>
@@ -1003,13 +1055,31 @@
         document.getElementById('priceFieldWrap').classList.toggle('hidden', e.target.value === 'Free');
       });
 
-      // File upload picker
+      // Show/hide second file uploader for Mobile + PC (Both)
+      document.getElementById('formAppCategory').addEventListener('change', (e) => {
+        const isBoth = e.target.value === 'Both';
+        document.getElementById('secondFileWrap').classList.toggle('hidden', !isBoth);
+        document.getElementById('primaryFileHeading').textContent = isBoth
+          ? 'Upload Mobile / Android File (.apk) — First File'
+          : 'Upload APK / File (File Manager, WhatsApp, Drive, PC)';
+      });
+
+      // File upload picker (primary)
       document.getElementById('formAppFile').addEventListener('change', (e) => {
         const file = e.target.files[0];
         if (!file) return;
         pendingUploadedFile = file;
         const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
         document.getElementById('uploadFileLabel').textContent = `Selected: ${file.name} (${sizeMb} MB)`;
+      });
+
+      // File upload picker (secondary PC / Laptop file)
+      document.getElementById('formAppFile2').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        pendingUploadedFile2 = file;
+        const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+        document.getElementById('uploadFileLabel2').textContent = `Selected: ${file.name} (${sizeMb} MB)`;
       });
 
       // Publish new app (syncs to Supabase DB & Storage when available)
@@ -1035,6 +1105,9 @@
         let size = '12.0 MB';
         let hasBlob = false;
         let fileUrl = '';
+        let fileName2 = '';
+        let size2 = '';
+        let fileUrl2 = '';
 
         if (pendingUploadedFile) {
           fileName = pendingUploadedFile.name;
@@ -1054,7 +1127,24 @@
           }
         }
 
-        const newApp = { id, name, category, pricing, price, originalPrice, version, size, fileName, fileUrl, desc, instructions, hasBlob };
+        if (category === 'Both' && pendingUploadedFile2) {
+          fileName2 = pendingUploadedFile2.name;
+          size2 = Math.max(0.1, pendingUploadedFile2.size / (1024 * 1024)).toFixed(2) + ' MB';
+          sessionBlobUrls2[id] = URL.createObjectURL(pendingUploadedFile2);
+
+          if (sb) {
+            try {
+              const safePath2 = `${id}_pc_${fileName2.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+              const { error: upErr2 } = await sb.storage.from('apks').upload(safePath2, pendingUploadedFile2, { upsert: true });
+              if (!upErr2) {
+                const { data: pubData2 } = sb.storage.from('apks').getPublicUrl(safePath2);
+                if (pubData2 && pubData2.publicUrl) fileUrl2 = pubData2.publicUrl;
+              }
+            } catch (err) {}
+          }
+        }
+
+        const newApp = { id, name, category, pricing, price, originalPrice, version, size, fileName, fileUrl, fileName2, fileUrl2, size2, desc, instructions, hasBlob };
         let syncedCloud = false;
 
         if (sb) {
@@ -1063,7 +1153,22 @@
               id, name, category, pricing, price, original_price: originalPrice, version, size,
               file_name: fileName, file_url: fileUrl, description: desc, instructions
             };
+            if (fileName2) {
+              rowPayload.file_name_2 = fileName2;
+              rowPayload.file_url_2 = fileUrl2;
+              rowPayload.size_2 = size2;
+            }
             let { error: dbErr } = await sb.from('studio_apps').insert([rowPayload]);
+            if (dbErr && /file_name_2|file_url_2|size_2/i.test(dbErr.message || '')) {
+              delete rowPayload.file_name_2;
+              delete rowPayload.file_url_2;
+              delete rowPayload.size_2;
+              const retry2 = await sb.from('studio_apps').insert([rowPayload]);
+              dbErr = retry2.error;
+              if (!dbErr) {
+                showToast('Published! Run SQL to sync 2nd PC/Laptop file across devices.', 'success');
+              }
+            }
             if (dbErr && /original_price/i.test(dbErr.message || '')) {
               delete rowPayload.original_price;
               const retry = await sb.from('studio_apps').insert([rowPayload]);
@@ -1085,7 +1190,11 @@
 
         e.target.reset();
         pendingUploadedFile = null;
+        pendingUploadedFile2 = null;
         document.getElementById('uploadFileLabel').textContent = 'Tap to pick .apk, .exe, or .zip from File Manager / WhatsApp';
+        document.getElementById('uploadFileLabel2').textContent = 'Tap to pick Laptop/PC .exe, .zip, or .msi file';
+        document.getElementById('secondFileWrap').classList.add('hidden');
+        document.getElementById('primaryFileHeading').textContent = 'Upload APK / File (File Manager, WhatsApp, Drive, PC)';
         document.getElementById('priceFieldWrap').classList.remove('hidden');
         submitBtn.disabled = false;
         submitBtn.textContent = origBtnText;
@@ -1156,6 +1265,9 @@
               size: row.size || '1.0 MB',
               fileName: row.file_name || 'app.apk',
               fileUrl: row.file_url || '',
+              fileName2: row.file_name_2 || '',
+              fileUrl2: row.file_url_2 || '',
+              size2: row.size_2 || '',
               desc: row.description || '',
               instructions: row.instructions || '',
               hasBlob: Boolean(row.file_url)
